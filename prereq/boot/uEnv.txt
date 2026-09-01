@@ -1,0 +1,19 @@
+fdt_high=0xffffffffffffffff
+initrd_high=0xffffffffffffffff
+kernel_addr_r=0x40200000
+kernel_comp_addr_r=0x5a000000
+kernel_comp_size=0x4000000
+fdt_addr_r=0x46000000
+ramdisk_addr_r=0x46100000
+# Move distro to first boot to speed up booting
+boot_targets=distro mmc0 dhcp
+# fdtfile name
+
+alt_chipa_set=if test ${chip_vision} = A; then setenv alt_fdt_ver -v1.2a; else setenv alt_fdt_ver -v1.3b; fi;
+
+alt_mem_set=if test ${memory_size} = 200000000; then setenv alt_fdt_mem -8G; else setenv alt_fdt_mem ''; fi;
+alt_fdtfile_set=setenv fdtfile starfive/jh7110-starfive-visionfive-2${alt_fdt_ver}${alt_fdt_mem}.dtb
+alt_select_fdtfile=run alt_chipa_set; run alt_mem_set; run alt_fdtfile_set;
+
+alt_mmc_bootcmd=mmc rescan; sysboot mmc ${bootpart} any ${scriptaddr} ${bootdir}/${boot_syslinux_conf}
+uenvcmd=run alt_select_fdtfile; run alt_mmc_bootcmd
